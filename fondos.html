@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Para mi querida Jaqueline! ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7e9e9;
+            overflow: hidden; /* Oculta el overflow del cuerpo para evitar barras de desplazamiento no deseadas */
+        }
+
+        .scroll-container {
+            /* Cambio a scroll vertical */
+            display: flex;
+            flex-direction: column;
+            overflow-y: scroll;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: y mandatory;
+            transition: transform 0.5s ease-in-out;
+            height: 100vh;
+        }
+
+        .card {
+            scroll-snap-align: center;
+            flex-shrink: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
+            transform: scale(0.9);
+            opacity: 0.5;
+            background-color: white;
+            border-radius: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 2rem;
+            box-sizing: border-box;
+            border: 4px solid #d88796;
+        }
+
+        .card.active {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .heart {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* Estilo para la rosa SVG */
+        .rose-icon {
+            filter: drop-shadow(0 0 5px rgba(255, 105, 180, 0.5));
+        }
+
+        /* Ocultar la barra de scroll */
+        .scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+        .scroll-container {
+            -ms-overflow-style: none; /* Internet Explorer y Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+
+        /* Animación y estilo de los pétalos de rosa */
+        .petal-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .petal {
+            position: absolute;
+            background-color: #ffb6c1; /* Rosado suave */
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            transform: rotate(45deg);
+            animation: fall 10s linear infinite;
+            opacity: 0;
+        }
+        .petal:nth-child(2n) {
+            background-color: #ff69b4; /* Rosado más fuerte */
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotateZ(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) rotateZ(720deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .petal {
+                width: 10px;
+                height: 10px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#f7e9e9] flex items-center justify-center min-h-screen text-[#8a3350]">
+
+    <!-- Contenedor para los pétalos de rosa -->
+    <div class="petal-container" id="petal-container"></div>
+
+    <div id="app" class="w-full h-full flex items-center justify-center p-4">
+        <div id="card-carousel" class="flex flex-col overflow-y-scroll w-full max-w-lg md:max-w-xl lg:max-w-3xl xl:max-w-4xl space-y-6 pb-4 scroll-container">
+        </div>
+    </div>
+
+    <script>
+        // Array de frases personalizadas, imágenes y un ícono de rosa.
+        const frases = [
+            {
+                titulo: "¡Hola mi vida hermosa!",
+                texto: "Que este día sea tan hermoso como tú. ¡Te amo con todo mi corazón!",
+                imagen: "img/Imagen de WhatsApp 2025-09-07 a las 23.16.59_be4b3f6f.jpg"
+            },
+            {
+                titulo: "Cada momento a tu lado...",
+                texto: "Es un tesoro que guardo en mi corazón. Gracias por ser mi mayor aventura.",
+                imagen: "img/Imagen de WhatsApp 2025-09-07 a las 23.31.26_167203df.jpg"
+            },
+            {
+                titulo: "Eres mi inspiración...",
+                texto: "Tu fuerza, tu bondad y tu inteligencia me motivan a ser una mejor persona.",
+                imagen: "img/Imagen de WhatsApp 2025-09-07 a las 23.17.18_1bd69b2c.jpg"
+            },
+            {
+                titulo: "Te amo, mi jaque...",
+                texto: "Más allá de las palabras, más allá de la distancia. Por siempre y para siempre.",
+                imagen: "img/Imagen de WhatsApp 2025-09-07 a las 23.17.48_b3e1481e.jpg"
+            },
+            {
+                titulo: "Siempre a tu lado, jaqueline...",
+                texto: "No importa lo que pase, mi mano siempre estará para sostener la tuya. ",
+                imagen: "img/IMG_20240909_160224.jpg"
+            }
+        ];
+
+        const cardCarousel = document.getElementById('card-carousel');
+        const petalContainer = document.getElementById('petal-container');
+
+        frases.forEach((cardData, index) => {
+            const card = document.createElement('div');
+            card.classList.add('card', 'flex-shrink-0', 'w-full', 'md:w-11/12', 'bg-white', 'rounded-3xl', 'shadow-2xl', 'p-8', 'md:p-12', 'lg:p-16', 'flex', 'flex-col', 'items-center', 'justify-center', 'text-center', 'min-h-[400px]', 'border-4', 'border-[#d88796]');
+            card.innerHTML = `
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 text-[#d82c4c]">${cardData.titulo}</h2>
+                <p class="text-xl md:text-2xl lg:text-3xl mb-8">${cardData.texto}</p>
+                <!-- Cambio de max-w-xs a max-w-[200px] para un tamaño más pequeño y específico -->
+                ${cardData.imagen ? `<img src="${cardData.imagen}" alt="Imagen de la tarjeta" class="rounded-xl shadow-md w-full max-w-[200px] mb-4">` : ''}
+                <svg xmlns="http://www.w3.org/2000/svg" class="rose-icon w-12 h-12 md:w-16 md:h-16 text-[#d82c4c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21.5a4 4 0 0 1-4-4c0-2.4 2-5 4-7.5s4 5.1 4 7.5a4 4 0 0 1-4 4z"/>
+                    <path d="M12 21.5a4 4 0 0 0 4-4c0-2.4-2-5-4-7.5s-4 5.1-4 7.5a4 4 0 0 0 4 4z" opacity="0.5"/>
+                    <path d="M8 17.5c-2.4 0-4-2-4-4s2.5-3.5 4-5c1.5 1.5 2 2.5 2 5"/>
+                    <path d="M16 17.5c2.4 0 4-2 4-4s-2.5-3.5-4-5c-1.5 1.5-2 2.5-2 5"/>
+                </svg>
+            `;
+            cardCarousel.appendChild(card);
+        });
+
+        // Lógica para la transición de tarjetas al hacer scroll vertical
+        cardCarousel.addEventListener('scroll', () => {
+            const cards = document.querySelectorAll('.card');
+            const scrollTop = cardCarousel.scrollTop;
+            const cardHeight = cards[0].offsetHeight + 24; // Alto de la tarjeta + espacio
+
+            cards.forEach((card, index) => {
+                const cardCenter = (index * cardHeight) + (cardHeight / 2);
+                const viewportCenter = scrollTop + (cardCarousel.offsetHeight / 2);
+                
+                const distance = Math.abs(viewportCenter - cardCenter);
+                const maxDistance = cardCarousel.offsetHeight / 2;
+                
+                const scale = 1 - (distance / maxDistance) * 0.2;
+                const opacity = 1 - (distance / maxDistance) * 0.5;
+                
+                card.style.transform = `scale(${Math.max(0.9, scale)})`;
+                card.style.opacity = Math.max(0.5, opacity);
+
+                // Activar la clase 'active' para la tarjeta más cercana al centro
+                if (distance < (cardHeight / 2)) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+        });
+
+        // Función para crear un pétalo de rosa y agregarlo al contenedor
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.animationDuration = Math.random() * 5 + 5 + 's';
+            petal.style.animationDelay = Math.random() * 2 + 's';
+
+            petalContainer.appendChild(petal);
+
+            // Eliminar el pétalo una vez que la animación ha terminado
+            petal.addEventListener('animationend', () => {
+                petal.remove();
+            });
+        }
+
+        // Crear nuevos pétalos de rosa en un intervalo de tiempo
+        setInterval(createPetal, 300);
+        
+        // Inicializar la primera tarjeta como activa
+        document.querySelector('.card').classList.add('active');
+    </script>
+</body>
+</html>
